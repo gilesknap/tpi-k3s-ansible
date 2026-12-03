@@ -82,7 +82,10 @@ just claude-ssh-bootstrap
 ```
 
 The recipe creates an RSA-3072 key pair in `/root/.config/claude-ssh` if
-there is none (a volume, `iac2-claude-ssh`, so it persists), then runs the
+there is none. It is RSA rather than Ed25519 because the NSA's December 2026
+post-quantum advisory lists EdDSA among the algorithms to replace; move it to
+an ML-DSA hybrid key once the nodes' OpenSSH supports one. The key pair is
+kept in a volume, `iac2-claude-ssh`, so it persists. The recipe then runs the
 `claude_key` play of `pb_all.yml`, which adds the public key to the
 `ansible` account on every node. It has to run in the outer devcontainer
 because the first connection to each node uses the owner's key from the
