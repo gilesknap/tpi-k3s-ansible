@@ -64,7 +64,7 @@ run by `pb_nas.yml`. **This command does NOT touch the NAS**: it never runs
 ```bash
 showmount -e 192.168.1.3   # /bigdisk/k8s-cluster, /bigdisk/media,
                            # /bigdisk/minecraft-archive, /k8s-dynamic, ...
-ssh -i /root/.config/claude-ssh/id_ed25519 ansible@192.168.1.3 \
+ssh -i /root/.config/claude-ssh/id_rsa ansible@192.168.1.3 \
   ls -ldn /bigdisk/k8s-cluster/backups/{grafana,jellyfin,etcd,scrap} \
   /bigdisk/k8s-cluster/scrap-data /bigdisk/k8s-cluster/minecraft \
   /k8s-dynamic/stable

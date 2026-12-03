@@ -12,7 +12,7 @@ Its DNS and DHCP configuration is code: {doc}`/how-to/router-dhcp`.
 `pb_router.yml` reaches the router as the `router` host in `hosts.yml`
 (user and address from `dns_router`), with `raw`, as it has no Python.
 Every play in it is tagged `never`, so a run names one with `--tags`. In
-the Claude sandbox, add `--private-key /root/.config/claude-ssh/id_ed25519`
+the Claude sandbox, add `--private-key /root/.config/claude-ssh/id_rsa`
 to each `ansible-playbook` command on this page.
 
 A backup is a `sysupgrade -b` tarball: everything under `/etc/config/`,

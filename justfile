@@ -376,7 +376,7 @@ claude-ssh-bootstrap action="deploy":
     #!/usr/bin/env bash
     set -euo pipefail
     keydir=/root/.config/claude-ssh
-    keyfile="$keydir/id_ed25519"
+    keyfile="$keydir/id_rsa"
     case "{{ action }}" in
         deploy) state=present ;;
         revoke) state=absent ;;
@@ -385,6 +385,6 @@ claude-ssh-bootstrap action="deploy":
     if [ ! -f "$keyfile" ]; then
         mkdir -p "$keydir"
         chmod 700 "$keydir"
-        ssh-keygen -t ed25519 -f "$keyfile" -N "" -C "claude-sandbox@$(hostname)"
+        ssh-keygen -t rsa -b 3072 -f "$keyfile" -N "" -C "claude-sandbox@$(hostname)"
     fi
     ansible-playbook pb_all.yml --tags claude_key -e "claude_pubkey_state=$state"

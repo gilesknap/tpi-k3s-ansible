@@ -35,7 +35,7 @@ Use something else when:
   (Grafana's and Prometheus's data on node04). Never pass `flash_force`
   without telling the user exactly what is lost and getting their go-ahead.
 - Inside the claude-sandbox, add `--private-key
-  /root/.config/claude-ssh/id_ed25519` to `ansible`/`ansible-playbook`, and
+  /root/.config/claude-ssh/id_rsa` to `ansible`/`ansible-playbook`, and
   `-i` the same key to `ssh`. Before the `claude_key` play has run on a
   freshly flashed node, only the ansible key (forwarded agent) works: hand
   those runs to the user as a script if the sandbox cannot reach the agent.
