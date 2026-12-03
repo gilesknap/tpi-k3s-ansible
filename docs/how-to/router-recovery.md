@@ -12,7 +12,7 @@ Its DNS and DHCP configuration is code: {doc}`/how-to/router-dhcp`.
 `pb_router.yml` reaches the router as the `router` host in `hosts.yml`
 (user and address from `dns_router`), with `raw`, as it has no Python.
 Every play in it is tagged `never`, so a run names one with `--tags`. In
-the Claude sandbox, add `--private-key /root/.config/claude-ssh/id_ed25519`
+the Claude sandbox, add `--private-key /root/.config/claude-ssh/id_rsa`
 to each `ansible-playbook` command on this page.
 
 A backup is a `sysupgrade -b` tarball: everything under `/etc/config/`,
@@ -269,6 +269,13 @@ An older backup also brings back its `authorized_keys`. If the control
 plane has been rebuilt since, its backup key is not in them: rerun
 `ansible-playbook pb_all.yml --limit node02 --tags etcd_backup` afterwards
 to authorize it again.
+
+A backup from before 3 Dec 2026 has the Claude sandbox's old Ed25519 key
+and not its RSA key, so the sandbox is refused after the restore (and the
+play's wait for the reboot fails if run from it). Log in with your own
+key, add the line from the sandbox's `/root/.config/claude-ssh/id_rsa.pub`
+to `/etc/dropbear/authorized_keys` and delete the old `ssh-ed25519` line
+for the sandbox.
 
 ## When SSH to the router is gone
 

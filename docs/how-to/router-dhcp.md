@@ -10,7 +10,7 @@ next push puts the template's version back. The router's firewall is not
 code yet ({ref}`router-firewall`).
 
 In the Claude sandbox add
-`--private-key /root/.config/claude-ssh/id_ed25519` to the commands on this
+`--private-key /root/.config/claude-ssh/id_rsa` to the commands on this
 page (`just router-dhcp` passes it on).
 
 ## What the file holds

@@ -474,6 +474,6 @@ ansible 'all_nodes:!node02' -a "systemctl is-active k3s-agent" --become
 ansible all_nodes -m include_role -a name=known_hosts
 ```
 
-Inside the claude-sandbox, add `--private-key /root/.config/claude-ssh/id_ed25519`
+Inside the claude-sandbox, add `--private-key /root/.config/claude-ssh/id_rsa`
 to `ansible` and `ansible-playbook`, and `-i` with the same path to `ssh`:
 nothing passes that key automatically.

@@ -81,8 +81,11 @@ give it a key of its own. In the outer devcontainer:
 just claude-ssh-bootstrap
 ```
 
-The recipe creates an ed25519 key pair in `/root/.config/claude-ssh` if
-there is none (a volume, `iac2-claude-ssh`, so it persists), then runs the
+The recipe creates an RSA-3072 key pair in `/root/.config/claude-ssh` if
+there is none. It is RSA rather than Ed25519 because the NSA's December 2026
+post-quantum advisory lists EdDSA among the algorithms to replace; move it to
+an ML-DSA hybrid key once the nodes' OpenSSH supports one. The key pair is
+kept in a volume, `iac2-claude-ssh`, so it persists. The recipe then runs the
 `claude_key` play of `pb_all.yml`, which adds the public key to the
 `ansible` account on every node. It has to run in the outer devcontainer
 because the first connection to each node uses the owner's key from the
@@ -92,9 +95,9 @@ Inside the sandbox nothing passes that key automatically, so Claude names
 it each time:
 
 ```bash
-ssh -i /root/.config/claude-ssh/id_ed25519 ansible@node03
+ssh -i /root/.config/claude-ssh/id_rsa ansible@node03
 ansible-playbook pb_all.yml --tags servers \
-  --private-key /root/.config/claude-ssh/id_ed25519
+  --private-key /root/.config/claude-ssh/id_rsa
 ```
 
 To take the access away again, on every node:
@@ -166,7 +169,7 @@ inside a session. `claude-sandbox version` reports what is installed.
 | `kubectl: command not found` inside the sandbox, while it works in an ordinary terminal | `/etc/claude-sandbox.conf` has lost the `allow-write = /root/bin` line, so the links in `/usr/local/bin` point at nothing. Usually after the extension has updated the sandbox | `just sandbox-conf`, then a new session |
 | `kubectl` is found but has no cluster | The `/root/.kube` bind is missing (same cause), or the kubeconfig was never fetched | `just sandbox-conf`; if still empty, `ansible-playbook pb_all.yml --tags tools` in the outer devcontainer |
 | A node, the API or the NAS times out from the sandbox only | Its address is not an `allow-ip` | Add it as in [When a node is added](#when-a-node-is-added) |
-| `ssh ansible@<node>` says `Permission denied (publickey)` | The key was not named, or was never deployed | Add `-i /root/.config/claude-ssh/id_ed25519`; if it still fails, `just claude-ssh-bootstrap` |
+| `ssh ansible@<node>` says `Permission denied (publickey)` | The key was not named, or was never deployed | Add `-i /root/.config/claude-ssh/id_rsa`; if it still fails, `just claude-ssh-bootstrap` |
 | `Host key verification failed` | The node was re-flashed and `/etc/ssh/ssh_known_hosts` is stale. The sandbox cannot write `/etc` | `ansible-playbook pb_all.yml --tags known_hosts` in the outer devcontainer |
 | `gh` or `git push` is not authenticated | No token, or the container was recreated without its volume | `claude-sandbox gh-auth` in the outer devcontainer |
 | `apt-get` fails with a read-only filesystem | The sandbox cannot change the container | Install the package in the outer devcontainer; the sandbox sees it at once |

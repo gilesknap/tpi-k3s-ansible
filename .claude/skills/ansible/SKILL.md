@@ -11,7 +11,7 @@ description: Ansible playbook structure, tags, topology rules, branch switching,
 - Router: `pb_router.yml` (host `router`, group `routers`; no Python: `raw`,
   and `script` for the restore's file copy;
   every play tagged `never`: `--tags check|change|dhcp-diff|drill|restore`;
-  in the sandbox add `--private-key /root/.config/claude-ssh/id_ed25519`).
+  in the sandbox add `--private-key /root/.config/claude-ssh/id_rsa`).
   Change the router only through `--tags change` (confirm-or-revert);
   see `docs/how-to/router-recovery.md`. Its `/etc/config/dhcp` is a
   template (`roles/router/templates/dhcp.j2`): nodes reserved by hostname
