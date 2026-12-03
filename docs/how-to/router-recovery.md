@@ -270,6 +270,13 @@ plane has been rebuilt since, its backup key is not in them: rerun
 `ansible-playbook pb_all.yml --limit node02 --tags etcd_backup` afterwards
 to authorize it again.
 
+A backup from before 3 Dec 2026 has the Claude sandbox's old Ed25519 key
+and not its RSA key, so the sandbox is refused after the restore (and the
+play's wait for the reboot fails if run from it). Log in with your own
+key, add the line from the sandbox's `/root/.config/claude-ssh/id_rsa.pub`
+to `/etc/dropbear/authorized_keys` and delete the old `ssh-ed25519` line
+for the sandbox.
+
 ## When SSH to the router is gone
 
 When a bad firewall, network or Dropbear change locks everyone out, use
