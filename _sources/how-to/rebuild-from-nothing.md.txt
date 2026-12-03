@@ -603,7 +603,7 @@ Either way, give the Claude sandbox its key on the node:
 `just claude-ssh-bootstrap` ({doc}`/how-to/claude-code`). It reaches only
 the cluster's nodes, and the stick was built without a Claude key, so add
 the key that run made to the NAS by hand if Claude is to reach it:
-`ssh nas 'cat >>~/.ssh/authorized_keys' </root/.config/claude-ssh/id_ed25519.pub`
+`ssh nas 'cat >>~/.ssh/authorized_keys' </root/.config/claude-ssh/id_rsa.pub`
 from the container.
 
 Then check the result as in {doc}`/tutorials/build-the-cluster`,

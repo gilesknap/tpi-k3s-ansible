@@ -519,17 +519,20 @@ give it a key of its own. In the outer devcontainer:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>just<span class="w"> </span>claude-ssh-bootstrap
 </pre></div>
 </div>
-<p>The recipe creates an ed25519 key pair in <code class="docutils literal notranslate"><span class="pre">/root/.config/claude-ssh</span></code> if
-there is none (a volume, <code class="docutils literal notranslate"><span class="pre">iac2-claude-ssh</span></code>, so it persists), then runs the
+<p>The recipe creates an RSA-3072 key pair in <code class="docutils literal notranslate"><span class="pre">/root/.config/claude-ssh</span></code> if
+there is none. It is RSA rather than Ed25519 because the NSA’s December 2026
+post-quantum advisory lists EdDSA among the algorithms to replace; move it to
+an ML-DSA hybrid key once the nodes’ OpenSSH supports one. The key pair is
+kept in a volume, <code class="docutils literal notranslate"><span class="pre">iac2-claude-ssh</span></code>, so it persists. The recipe then runs the
 <code class="docutils literal notranslate"><span class="pre">claude_key</span></code> play of <code class="docutils literal notranslate"><span class="pre">pb_all.yml</span></code>, which adds the public key to the
 <code class="docutils literal notranslate"><span class="pre">ansible</span></code> account on every node. It has to run in the outer devcontainer
 because the first connection to each node uses the owner’s key from the
 agent.</p>
 <p>Inside the sandbox nothing passes that key automatically, so Claude names
 it each time:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ssh<span class="w"> </span>-i<span class="w"> </span>/root/.config/claude-ssh/id_ed25519<span class="w"> </span>ansible@node03
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ssh<span class="w"> </span>-i<span class="w"> </span>/root/.config/claude-ssh/id_rsa<span class="w"> </span>ansible@node03
 ansible-playbook<span class="w"> </span>pb_all.yml<span class="w"> </span>--tags<span class="w"> </span>servers<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--private-key<span class="w"> </span>/root/.config/claude-ssh/id_ed25519
+<span class="w">  </span>--private-key<span class="w"> </span>/root/.config/claude-ssh/id_rsa
 </pre></div>
 </div>
 <p>To take the access away again, on every node:</p>
@@ -633,7 +636,7 @@ inside a session. <code class="docutils literal notranslate"><span class="pre">c
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ssh</span> <span class="pre">ansible&#64;&lt;node&gt;</span></code> says <code class="docutils literal notranslate"><span class="pre">Permission</span> <span class="pre">denied</span> <span class="pre">(publickey)</span></code></p></td>
 <td><p>The key was not named, or was never deployed</p></td>
-<td><p>Add <code class="docutils literal notranslate"><span class="pre">-i</span> <span class="pre">/root/.config/claude-ssh/id_ed25519</span></code>; if it still fails, <code class="docutils literal notranslate"><span class="pre">just</span> <span class="pre">claude-ssh-bootstrap</span></code></p></td>
+<td><p>Add <code class="docutils literal notranslate"><span class="pre">-i</span> <span class="pre">/root/.config/claude-ssh/id_rsa</span></code>; if it still fails, <code class="docutils literal notranslate"><span class="pre">just</span> <span class="pre">claude-ssh-bootstrap</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Host</span> <span class="pre">key</span> <span class="pre">verification</span> <span class="pre">failed</span></code></p></td>
 <td><p>The node was re-flashed and <code class="docutils literal notranslate"><span class="pre">/etc/ssh/ssh_known_hosts</span></code> is stale. The sandbox cannot write <code class="docutils literal notranslate"><span class="pre">/etc</span></code></p></td>

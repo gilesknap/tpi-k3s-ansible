@@ -439,7 +439,7 @@ Its DNS and DHCP configuration is code: <a class="reference internal" href="rout
 <p><code class="docutils literal notranslate"><span class="pre">pb_router.yml</span></code> reaches the router as the <code class="docutils literal notranslate"><span class="pre">router</span></code> host in <code class="docutils literal notranslate"><span class="pre">hosts.yml</span></code>
 (user and address from <code class="docutils literal notranslate"><span class="pre">dns_router</span></code>), with <code class="docutils literal notranslate"><span class="pre">raw</span></code>, as it has no Python.
 Every play in it is tagged <code class="docutils literal notranslate"><span class="pre">never</span></code>, so a run names one with <code class="docutils literal notranslate"><span class="pre">--tags</span></code>. In
-the Claude sandbox, add <code class="docutils literal notranslate"><span class="pre">--private-key</span> <span class="pre">/root/.config/claude-ssh/id_ed25519</span></code>
+the Claude sandbox, add <code class="docutils literal notranslate"><span class="pre">--private-key</span> <span class="pre">/root/.config/claude-ssh/id_rsa</span></code>
 to each <code class="docutils literal notranslate"><span class="pre">ansible-playbook</span></code> command on this page.</p>
 <p>A backup is a <code class="docutils literal notranslate"><span class="pre">sysupgrade</span> <span class="pre">-b</span></code> tarball: everything under <code class="docutils literal notranslate"><span class="pre">/etc/config/</span></code>,
 <code class="docutils literal notranslate"><span class="pre">/etc/passwd</span></code>, <code class="docutils literal notranslate"><span class="pre">/etc/shadow</span></code> (the root password hash), the Dropbear host
@@ -675,6 +675,12 @@ change that added files, reset the saved configuration first with
 plane has been rebuilt since, its backup key is not in them: rerun
 <code class="docutils literal notranslate"><span class="pre">ansible-playbook</span> <span class="pre">pb_all.yml</span> <span class="pre">--limit</span> <span class="pre">node02</span> <span class="pre">--tags</span> <span class="pre">etcd_backup</span></code> afterwards
 to authorize it again.</p>
+<p>A backup from before 3 Dec 2026 has the Claude sandbox’s old Ed25519 key
+and not its RSA key, so the sandbox is refused after the restore (and the
+play’s wait for the reboot fails if run from it). Log in with your own
+key, add the line from the sandbox’s <code class="docutils literal notranslate"><span class="pre">/root/.config/claude-ssh/id_rsa.pub</span></code>
+to <code class="docutils literal notranslate"><span class="pre">/etc/dropbear/authorized_keys</span></code> and delete the old <code class="docutils literal notranslate"><span class="pre">ssh-ed25519</span></code> line
+for the sandbox.</p>
 </section>
 <section id="when-ssh-to-the-router-is-gone">
 <h2>When SSH to the router is gone<a class="headerlink" href="#when-ssh-to-the-router-is-gone" title="Link to this heading">#</a></h2>

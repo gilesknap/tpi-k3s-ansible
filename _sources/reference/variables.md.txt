@@ -162,7 +162,7 @@ applies to that run only.
 | `-e reboot_now=true` | `pb_all.yml` | After `update_packages`, drain and reboot each node that needs it, one at a time, instead of leaving it to kured. Never reboots a workstation |
 | `-e repo_branch=<branch>` | `pb_all.yml --tags cluster` | Point ArgoCD at a branch (what `just switch-branch` does) |
 | `-e claude_pubkey_state=absent` | `pb_all.yml --tags claude_key` | Remove the Claude sandbox key from the nodes instead of adding it |
-| `-e claude_ansible_pubkey_path=<path>` | `pb_all.yml` | Use a different public key file than `/root/.config/claude-ssh/id_ed25519.pub` |
+| `-e claude_ansible_pubkey_path=<path>` | `pb_all.yml` | Use a different public key file than `/root/.config/claude-ssh/id_rsa.pub` |
 | `-e '{"known_hosts_files": ["~/.ssh/known_hosts"]}'` | `pb_all.yml` | Skip the system-wide known_hosts file when not running as root |
 | `-e ansible_user=<user> -K` | `pb_add_nodes.yml` | The existing sudo-capable account on a machine that has no `ansible` account yet |
 | `-e wipe_local_data=true` | `pb_decommission.yml` | Also delete `/home/k8s-data` and `/var/lib/k8s-data`: every `local-nvme` PV's data. Destructive |

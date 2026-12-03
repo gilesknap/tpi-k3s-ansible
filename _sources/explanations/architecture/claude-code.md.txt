@@ -72,7 +72,7 @@ defaults.
 
 | Target | Credential | Where it lives | Scope |
 |--------|-----------|----------------|-------|
-| Nodes, over SSH | Claude's own ed25519 key for the `ansible` account | The `iac2-claude-ssh` volume, at `/root/.config/claude-ssh` | Full: `ansible` has passwordless sudo |
+| Nodes, over SSH | Claude's own RSA-3072 key for the `ansible` account | The `iac2-claude-ssh` volume, at `/root/.config/claude-ssh` | Full: `ansible` has passwordless sudo |
 | Kubernetes API | The admin kubeconfig | The `iac2-kube` volume, at `/root/.kube` | Full cluster admin |
 | GitHub | A fine-grained personal access token | A per-repository volume, `gh-auth-<folder>`, at `/root/.config/gh` | Only the repositories the token names |
 | The NAS | None | | Network reach only (it is the NFS server) |
@@ -85,7 +85,7 @@ node; `just claude-ssh-bootstrap revoke` removes it everywhere. The recipe
 is run from an ordinary devcontainer terminal, because it needs the
 owner's key to reach the nodes the first time. Nothing passes the key
 automatically: inside the sandbox it is named explicitly
-(`ssh -i /root/.config/claude-ssh/id_ed25519 ansible@node02`, or
+(`ssh -i /root/.config/claude-ssh/id_rsa ansible@node02`, or
 `--private-key` for Ansible). Host keys come from
 `/etc/ssh/ssh_known_hosts`, which the `known_hosts` play fills when the
 container is created and which the sandbox sees read-only.
