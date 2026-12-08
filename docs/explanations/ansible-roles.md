@@ -486,7 +486,13 @@ Prepares each node for K3s:
    never restarted; GNOME picks up the change at the next login or boot.
    Holding the button for about 4 seconds still cuts the power. On every other
    node both files are removed. `--tags power_key` runs these tasks alone.
-8. **NVIDIA GPU nodes only** (`nvidia_gpu_node: true` in the inventory, which is `ws03`):
+8. **`nuc2` only** (`netplan_ethernets` in the inventory): writes the
+   node's network ports to `/etc/netplan/90-ansible.yaml`, so its port on
+   the second LAN gives it no DNS server and a lower-priority default
+   route ({doc}`/explanations/architecture/networking`). The file is
+   checked with `netplan generate` first, and takes effect at the next
+   boot. `--tags netplan` runs these tasks alone.
+9. **NVIDIA GPU nodes only** (`nvidia_gpu_node: true` in the inventory, which is `ws03`):
    - Install `ubuntu-drivers-common` and run `ubuntu-drivers install` to install the GPU driver
    - Add the NVIDIA container toolkit apt repository and install `nvidia-container-toolkit`
    - Write `/var/lib/rancher/k3s/agent/etc/containerd/config.toml.tmpl` with the NVIDIA

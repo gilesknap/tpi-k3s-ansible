@@ -1,0 +1,51 @@
+# A node's network ports, for a node that sets netplan_ethernets in
+# hosts.yml (nuc2). nuc2 has two cabled ports: enp3s0 on the cluster LAN
+# and enp2s0 on a second LAN, 192.168.0.0/24. With plain DHCP on both, the
+# second LAN's router became a DNS server of the node, and after a reboot
+# on 8 Dec 2026 the first one in /run/systemd/resolve/resolv.conf, which
+# host-network pods use. It does not know k3s.lan, so Cilium's init
+# container could not find the API server and the node had no pod network.
+#
+# The file sorts after the installer's 50-cloud-init.yaml, which stays:
+# netplan merges the files in name order and a later file's keys win, so
+# every key set here holds whatever the installer (or cloud-init, on a
+# fresh install) wrote for the same port.
+#
+# Two back ends read it. On a server install systemd-networkd honours
+# dhcp4-overrides. Under NetworkManager (a desktop; nuc2 today) netplan
+# passes on only route-metric and silently drops use-dns, so the port also
+# carries a `networkmanager` passthrough; netplan refuses that key on a
+# networkd node, so it is left out there.
+#
+# The role does not reload the network, as the NAS role does not: the file
+# takes effect at the next boot. docs/how-to/node-operations.md has the
+# commands that apply it to a running node. The file is checked with
+# `netplan generate` on a scratch root, next to the node's other netplan
+# files (and the live /sys, which netplan reads to resolve the MAC
+# matches), before it replaces anything.
+- name: Read netplan's renderer
+  ansible.builtin.command: netplan get renderer
+  register: update_packages_netplan_renderer
+  changed_when: false
+  check_mode: false
+
+- name: Configure the network ports
+  ansible.builtin.copy:
+    content: |
+      # Managed by Ansible (roles/update_packages): netplan_ethernets.
+      {% set ports = {} %}
+      {% for name, port in netplan_ethernets.items() %}
+      {%   set _ = ports.update({name: port if update_packages_netplan_renderer.stdout == 'NetworkManager'
+             else port | dict2items | rejectattr('key', 'eq', 'networkmanager') | items2dict}) %}
+      {% endfor %}
+      {{ {'network': {'version': 2, 'ethernets': ports}} | to_nice_yaml(indent=2) }}
+    dest: /etc/netplan/90-ansible.yaml
+    owner: root
+    group: root
+    mode: "0600"
+    validate: >-
+      sh -c 'd=$(mktemp -d) && mkdir -p "$d/etc" "$d/lib"
+      && cp -a /etc/netplan "$d/etc/" && cp -a /lib/netplan "$d/lib/"
+      && ln -s /sys "$d/sys"
+      && install -m 0600 "$1" "$d/etc/netplan/90-ansible.yaml"
+      && netplan generate --root-dir "$d"; rc=$?; rm -rf "$d"; exit $rc' sh %s

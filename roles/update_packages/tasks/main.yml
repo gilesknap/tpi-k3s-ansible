@@ -234,6 +234,13 @@
   notify: Compile the GSettings schemas
   tags: power_key
 
+# Only on a node that sets netplan_ethernets in hosts.yml (nuc2). Run alone
+# with --tags netplan.
+- name: Configure the node's network ports
+  ansible.builtin.import_tasks: netplan.yml
+  when: netplan_ethernets is defined
+  tags: netplan
+
 # Last, so everything above is in place when a fresh node reboots, and
 # after the handlers, which may ask for a reboot.
 - name: Run the handlers before deciding whether to reboot

@@ -5,6 +5,7 @@
 #   - each user-data parses as YAML and has the autoinstall keys;
 #   - each host's entry has the disk guard with its own serial and MACs,
 #     and a storage match on that serial;
+#   - nuc2's entry takes no DNS from its second LAN;
 #   - the new-hardware entry has no guard, no storage and no `autoinstall`
 #     on its kernel line, and each host's entry has it;
 #   - each host's guard, run with stand-ins for lsblk, udevadm and the
@@ -95,6 +96,10 @@ for m in re.finditer(r'menuentry "[^"]*" --id install-(\S+) \{\n(.*?)\n\}', grub
 check(set(entries) == set(want) | {"new"}, f"grub entries {sorted(entries)}")
 check("set timeout=-1" in grub and "set timeout=30" not in grub
       and "set default" not in grub, "grub waits for a choice, with no default")
+
+nuc2_lan2 = yaml.safe_load((seeds / "nuc2" / "user-data").read_text())["autoinstall"]["network"]["ethernets"]["enp2s0"]
+check(nuc2_lan2["dhcp4-overrides"]["use-dns"] is False and "networkmanager" not in nuc2_lan2,
+      "nuc2: no DNS from the second LAN, and nothing for NetworkManager")
 
 for host in sorted(want) + ["new"]:
     path = seeds / host / "user-data"

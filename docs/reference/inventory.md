@@ -44,6 +44,7 @@ commented-out sketch of one).
 | `workstation` | Optional | `true`/`false` | Registers the agent with the `workstation=true:NoSchedule` taint and the `node-role=workstation` label, so nothing lands there first. Only tolerating pods (GPU, monitoring) schedule on it. The label keeps it out of the automatic K3s upgrades, and kured does not tolerate the taint, so it is never rebooted by automation ({doc}`/explanations/upgrade-model`) |
 | `lan_ip` | Nodes and the NAS | IPv4 address | The host's fixed LAN address. The router reserves it for the hostname the host sends in DHCP (the inventory name, which the flash role and the install stick set), serves `<name>.lan` for it, and points `k3s_api_name` at `control_plane`'s ({doc}`/how-to/router-dhcp`) |
 | `node_ip` | Optional | IPv4 address | Passed to the agent as `--node-ip`. Needed on a multi-homed node whose default route is on the wrong subnet |
+| `netplan_ethernets` | Optional | netplan `ethernets` mapping | The node's network ports, each matched by its MAC address. `update_packages` (`--tags servers`, or `--tags netplan` alone) writes it to `/etc/netplan/90-ansible.yaml`, which sorts after the installer's `50-cloud-init.yaml` and so wins for every key it sets. It takes effect at the next boot ({ref}`apply-netplan-ethernets`). A `networkmanager` key in a port is written only where NetworkManager runs the network, and a server install from the stick is given the same ports. `nuc2` sets it: no DNS and a route metric of 200 on `enp2s0`, its port on the second LAN |
 | `install_profile` | x86 hosts, optional | `server`, `desktop` | Gives the host an entry on the install stick ({doc}`/how-to/install-stick`); `desktop` adds `ubuntu-desktop-minimal` and NetworkManager |
 | `install_disk_serial` | With `install_profile` | Disk serial | The OS disk the install erases. The install refuses unless exactly one disk has this serial |
 | `install_disk_model` | With `install_profile`, optional | Disk model | Also checked against the OS disk's model, as `lsblk` shows it |
@@ -65,7 +66,7 @@ control plane is not an inventory setting: `control_plane` and
 | `node03` | `turingpi_nodes` | 192.168.1.83 | 3 | `rk1` | `/dev/nvme0n1` | | Worker, warm standby (`standby_control_plane`) |
 | `node04` | `turingpi_nodes` | 192.168.1.84 | 4 | `rk1` | `/dev/nvme0n1` | | Worker |
 | `ws03` | `extra_nodes` | 192.168.1.10 | | | | `nvidia_gpu_node`, `workstation` | Worker, tainted |
-| `nuc2` | `extra_nodes` | 192.168.1.92 | | | | `node_ip: 192.168.1.92`, `intel_gpu_node` | Worker |
+| `nuc2` | `extra_nodes` | 192.168.1.92 | | | | `node_ip: 192.168.1.92`, `intel_gpu_node`, `netplan_ethernets` | Worker |
 | `nuc1` | `extra_nodes` | 192.168.1.91 | | | | | Worker |
 | `gknas` | `nas` | 192.168.1.3 | | | | | No: the NAS, configured by `pb_nas.yml` |
 | `router` | `routers` | 192.168.1.1 | | | | | No: the OpenWrt router, changed only by `pb_router.yml` |
