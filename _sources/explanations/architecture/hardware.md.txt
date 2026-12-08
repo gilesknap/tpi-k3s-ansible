@@ -120,7 +120,12 @@ which makes it the spare capacity that drained pods move to.
 multi-homed: `enp3s0` is on the cluster LAN and a second interface is on
 192.168.0.0/24. K3s must use the cluster LAN address, so
 the inventory sets `node_ip: 192.168.1.92`, which becomes `--node-ip` on
-its agent (Cilium tunnels to the address the node advertises). Its Iris Xe
+its agent (Cilium tunnels to the address the node advertises). The second
+interface keeps its DHCP address but gives the node no DNS server and only
+a lower-priority default route (`netplan_ethernets` in the inventory): its
+router does not serve `k3s.lan`, and when the node resolved names there
+after a reboot, Cilium could not start and the node had no pod network
+({doc}`/explanations/architecture/networking`). Its Iris Xe
 iGPU is advertised by the Intel GPU device plugin as `gpu.intel.com/i915`
 and used by Jellyfin for hardware transcoding. Jellyfin runs on the host
 network there, so it listens on both LANs and on the tailnet interface. The

@@ -531,6 +531,33 @@ shutdown: shut a node down with the commands above instead. This is
 <a class="reference internal" href="../explanations/ansible-roles.html"><span class="doc">Ansible roles in detail</span></a>. <code class="docutils literal notranslate"><span class="pre">gknas</span></code> has the same setting
 (<a class="reference internal" href="nas-ubuntu-zfs.html"><span class="doc">Build or rebuild the NAS (Ubuntu Server + ZFS)</span></a>). <code class="docutils literal notranslate"><span class="pre">ws03</span></code> and the RK1s are left alone.</p>
 </section>
+<section id="nuc2-s-network-ports">
+<span id="apply-netplan-ethernets"></span><h3>nuc2’s network ports<a class="headerlink" href="#nuc2-s-network-ports" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">nuc2</span></code> has a port on a second LAN (<code class="docutils literal notranslate"><span class="pre">enp2s0</span></code>, 192.168.0.0/24), which must
+give the node no DNS server: <code class="docutils literal notranslate"><span class="pre">netplan_ethernets</span></code> in <code class="docutils literal notranslate"><span class="pre">hosts.yml</span></code>
+(<a class="reference internal" href="../explanations/architecture/networking.html"><span class="doc">Networking and ingress</span></a>). The <code class="docutils literal notranslate"><span class="pre">update_packages</span></code> role
+writes it to <code class="docutils literal notranslate"><span class="pre">/etc/netplan/90-ansible.yaml</span></code> and never reloads the network,
+so a change takes effect at the next boot:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ansible-playbook<span class="w"> </span>pb_all.yml<span class="w"> </span>--limit<span class="w"> </span>nuc2<span class="w"> </span>--tags<span class="w"> </span>netplan
+</pre></div>
+</div>
+<p>To apply it without a reboot, re-activate the second port alone.
+NetworkManager runs nuc2’s network, and the cluster LAN port is not
+touched; clients on the second LAN lose Jellyfin for a few seconds.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ssh<span class="w"> </span>ansible@nuc2
+sudo<span class="w"> </span>netplan<span class="w"> </span>generate
+sudo<span class="w"> </span>nmcli<span class="w"> </span>connection<span class="w"> </span>reload
+sudo<span class="w"> </span>nmcli<span class="w"> </span>connection<span class="w"> </span>up<span class="w"> </span>netplan-enp2s0
+</pre></div>
+</div>
+<p>Then check that <code class="docutils literal notranslate"><span class="pre">enp2s0</span></code> has no DNS server, that only the router is a
+nameserver, and that the default route through <code class="docutils literal notranslate"><span class="pre">enp2s0</span></code> has metric 200:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>resolvectl<span class="w"> </span>status<span class="w"> </span>enp2s0
+grep<span class="w"> </span>nameserver<span class="w"> </span>/run/systemd/resolve/resolv.conf<span class="w">   </span><span class="c1"># 192.168.1.1 only</span>
+ip<span class="w"> </span>-4<span class="w"> </span>route<span class="w"> </span>show<span class="w"> </span>default
+</pre></div>
+</div>
+</section>
 </section>
 <section id="shut-down-or-reboot-the-whole-cluster">
 <h2>Shut down or reboot the whole cluster<a class="headerlink" href="#shut-down-or-reboot-the-whole-cluster" title="Link to this heading">#</a></h2>
@@ -948,6 +975,7 @@ nothing passes that key automatically.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#apply-package-updates-to-nodes">Apply package updates to nodes</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shut-down-or-reboot-a-node">Shut down or reboot a node</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-power-button-on-nuc1-and-nuc2">The power button on nuc1 and nuc2</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#nuc2-s-network-ports">nuc2’s network ports</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shut-down-or-reboot-the-whole-cluster">Shut down or reboot the whole cluster</a></li>

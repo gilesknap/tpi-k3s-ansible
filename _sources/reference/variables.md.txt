@@ -38,7 +38,8 @@ worlds and must agree: they are marked **SYNC** here and in the files.
 ### Host variables (`hosts.yml`)
 
 Set per host: `lan_ip`, `slot_num`, `type`, `root_dev`,
-`nvidia_gpu_node`, `intel_gpu_node`, `workstation` and `node_ip`. They are
+`nvidia_gpu_node`, `intel_gpu_node`, `workstation`, `node_ip` and
+`netplan_ethernets`. They are
 described, with the values each node has, in {doc}`/reference/inventory`.
 
 ### `tools` role (`roles/tools/vars/main.yml`)

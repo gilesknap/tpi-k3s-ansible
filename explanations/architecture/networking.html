@@ -938,7 +938,16 @@ re-join of every node.</p></li>
 <li><p><strong>nuc2 is multi-homed.</strong> It has a second LAN, <code class="docutils literal notranslate"><span class="pre">192.168.0.0/24</span></code>, so
 <code class="docutils literal notranslate"><span class="pre">hosts.yml</span></code> pins K3s to the right side with <code class="docutils literal notranslate"><span class="pre">node_ip:</span> <span class="pre">192.168.1.92</span></code>.
 Without it K3s may advertise the other interface’s address, and Cilium’s
-tunnel to nuc2, which uses the node’s advertised address, breaks.</p></li>
+tunnel to nuc2, which uses the node’s advertised address, breaks.
+The second port (<code class="docutils literal notranslate"><span class="pre">enp2s0</span></code>) keeps its DHCP address, so clients on that LAN
+reach Jellyfin at 192.168.0.92, but gives the node no DNS server or
+search domain, and its default route has a higher metric (200) than the
+cluster LAN’s. That is <code class="docutils literal notranslate"><span class="pre">netplan_ethernets</span></code> in <code class="docutils literal notranslate"><span class="pre">hosts.yml</span></code>
+(<a class="reference internal" href="../../reference/inventory.html"><span class="doc">Inventory reference</span></a>). With plain DHCP on both ports, a reboot
+on 8 Dec 2026 left the second LAN’s router (192.168.0.1) first in the
+node’s resolver list. It does not serve <code class="docutils literal notranslate"><span class="pre">k3s.lan</span></code>, so Cilium’s init
+container could not find the API server, the node had no pod network
+and stayed cordoned, and Jellyfin was down for 17 hours.</p></li>
 </ul>
 </section>
 <section id="inside-the-cluster">
