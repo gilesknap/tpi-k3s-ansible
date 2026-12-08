@@ -154,7 +154,7 @@ the comment there says.
 ## Alert rules
 
 The chart ships its default rules (node health, pod restarts, volumes filling,
-API server, kubelet and so on). This cluster adds five rule files in
+API server, kubelet and so on). This cluster adds six rule files in
 `kubernetes-services/additions/grafana/`:
 
 | File | Alerts | Fires when |
