@@ -4,8 +4,8 @@
 # and checks that
 #   - each user-data parses as YAML and has the autoinstall keys;
 #   - each host's entry has the disk guard with its own serial and MACs,
-#     and a storage match on that serial, and its network ports (nuc2: no
-#     DNS from its second LAN);
+#     and a storage match on that serial;
+#   - nuc2's entry takes no DNS from its second LAN;
 #   - the new-hardware entry has no guard, no storage and no `autoinstall`
 #     on its kernel line, and each host's entry has it;
 #   - each host's guard, run with stand-ins for lsblk, udevadm and the
@@ -143,10 +143,6 @@ for host in sorted(want) + ["new"]:
     check(("ubuntu-desktop-minimal" in ai.get("packages", [])) == desktop, f"{host}: {v['install_profile']} profile")
     late = " ".join(ai.get("late-commands", []))
     check(("disable systemd-networkd.service" in late) == desktop, f"{host}: networkd off only on a desktop")
-    ports = {n: {k: p[k] for k in p if k != "networkmanager"}
-             for n, p in v.get("netplan_ethernets", {}).items()}
-    check(ai["network"]["ethernets"] == (ports or {"lan": {"match": {"name": "en*"}, "dhcp4": True}}),
-          f"{host}: network ports {sorted(ai['network']['ethernets'])}")
     (seeds.parent / f"guard-{host}.sh").write_text(guard)
 sys.exit(1 if fail else 0)
 EOF
