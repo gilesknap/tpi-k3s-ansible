@@ -83,6 +83,39 @@ shutdown: shut a node down with the commands above instead. This is
 {doc}`/explanations/ansible-roles`. `gknas` has the same setting
 ({doc}`/how-to/nas-ubuntu-zfs`). `ws03` and the RK1s are left alone.
 
+(apply-netplan-ethernets)=
+### nuc2's network ports
+
+`nuc2` has a port on a second LAN (`enp2s0`, 192.168.0.0/24), which must
+give the node no DNS server: `netplan_ethernets` in `hosts.yml`
+({doc}`/explanations/architecture/networking`). The `update_packages` role
+writes it to `/etc/netplan/90-ansible.yaml` and never reloads the network,
+so a change takes effect at the next boot:
+
+```bash
+ansible-playbook pb_all.yml --limit nuc2 --tags netplan
+```
+
+To apply it without a reboot, re-activate the second port alone.
+NetworkManager runs nuc2's network, and the cluster LAN port is not
+touched; clients on the second LAN lose Jellyfin for a few seconds.
+
+```bash
+ssh ansible@nuc2
+sudo netplan generate
+sudo nmcli connection reload
+sudo nmcli connection up netplan-enp2s0
+```
+
+Then check that `enp2s0` has no DNS server, that only the router is a
+nameserver, and that the default route through `enp2s0` has metric 200:
+
+```bash
+resolvectl status enp2s0
+grep nameserver /run/systemd/resolve/resolv.conf   # 192.168.1.1 only
+ip -4 route show default
+```
+
 ## Shut down or reboot the whole cluster
 
 For a power cut or moving the hardware. The pattern leaves `ws03` out:

@@ -17,6 +17,7 @@ Each host's entry is data in `hosts.yml`, as host vars:
 | `install_disk_model` | Optional. The OS disk's model, as `lsblk -o NAME,MODEL` shows it, checked as well. |
 | `install_machine_macs` | The host's network ports' MAC addresses, in lower case (`cat /sys/class/net/*/address`). The install runs only on a machine that has one of them. |
 | `install_ansible_uid` | Optional. The `ansible` account's uid, when its home is on a disk the install keeps. |
+| `netplan_ethernets` | Optional. The host's network ports, used in place of DHCP on every Ethernet port ({doc}`/reference/inventory`). `nuc2` sets it. |
 
 Never list a USB network dongle's MAC in `install_machine_macs`: a dongle
 moves between machines, so it does not identify one. A host needs
@@ -50,7 +51,9 @@ Every install:
 - sets the hostname from `hosts.yml`, the locale `en_GB.UTF-8`, a UK keyboard
   and the time zone Europe/London;
 - takes DHCP on every Ethernet port (the router reserves each host's
-  `lan_ip` for its hostname, {doc}`/how-to/router-dhcp`);
+  `lan_ip` for its hostname, {doc}`/how-to/router-dhcp`). `nuc2` gets the
+  ports in its `netplan_ethernets` instead, so it takes no DNS from its
+  second LAN from the first boot on;
 - powers off when it is done.
 
 The menu has no default and no timeout. An install starts only when someone

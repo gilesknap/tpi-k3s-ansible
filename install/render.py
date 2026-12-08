@@ -20,6 +20,8 @@ The data comes from host vars in hosts.yml (see docs/how-to/install-stick.md):
                        install refuses unless one of them is present
   install_ansible_uid: optional; the ansible account's uid, to match its
                        home directory on a disk the install keeps
+  netplan_ethernets:   optional; the host's network ports (netplan), used
+                       in place of DHCP on every Ethernet port
 
 A host with install_profile but no usable install_disk_serial or
 install_machine_macs gets no entry:
@@ -195,9 +197,17 @@ def autoinstall(hostname, hvars, account, keys):
         ai["storage"] = {
             "layout": {"name": "direct", "match": {"serial": f"*{serial}*"}}
         }
+    # DHCP on every Ethernet port, or the host's own ports (netplan_ethernets,
+    # as roles/update_packages writes them on a networkd node), so that a
+    # multi-homed host (nuc2) takes no DNS from its second LAN from the
+    # first boot on.
+    ports = {
+        name: {k: v for k, v in port.items() if k != "networkmanager"}
+        for name, port in hvars.get("netplan_ethernets", {}).items()
+    }
     ai["network"] = {
         "version": 2,
-        "ethernets": {"lan": {"match": {"name": "en*"}, "dhcp4": True}},
+        "ethernets": ports or {"lan": {"match": {"name": "en*"}, "dhcp4": True}},
     }
     ai["ssh"] = {"install-server": True, "allow-pw": False}
     if hvars.get("install_profile") == "desktop":

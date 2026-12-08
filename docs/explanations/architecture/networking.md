@@ -39,6 +39,15 @@ Two details matter to the cluster:
   `hosts.yml` pins K3s to the right side with `node_ip: 192.168.1.92`.
   Without it K3s may advertise the other interface's address, and Cilium's
   tunnel to nuc2, which uses the node's advertised address, breaks.
+  The second port (`enp2s0`) keeps its DHCP address, so clients on that LAN
+  reach Jellyfin at 192.168.0.92, but gives the node no DNS server or
+  search domain, and its default route has a higher metric (200) than the
+  cluster LAN's. That is `netplan_ethernets` in `hosts.yml`
+  ({doc}`/reference/inventory`). With plain DHCP on both ports, a reboot
+  on 8 Dec 2026 left the second LAN's router (192.168.0.1) first in the
+  node's resolver list. It does not serve `k3s.lan`, so Cilium's init
+  container could not find the API server, the node had no pod network
+  and stayed cordoned, and Jellyfin was down for 17 hours.
 
 ## Inside the cluster
 
