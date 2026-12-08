@@ -664,6 +664,13 @@ one node at a time. scrap restarts on another node, restoring its database
 from its Litestream replica. Pods bound to a <code class="docutils literal notranslate"><span class="pre">local-nvme</span></code> PV on the drained
 node (Prometheus and Grafana on <code class="docutils literal notranslate"><span class="pre">node04</span></code>, Jellyfin on <code class="docutils literal notranslate"><span class="pre">nuc2</span></code>) and the
 Minecraft worlds on <code class="docutils literal notranslate"><span class="pre">nuc2</span></code> stay down until it is uncordoned.</p>
+<p>A node still cordoned after an hour raises <code class="docutils literal notranslate"><span class="pre">KubeNodeCordonedTooLong</span></code>, which
+is pushed to the phone (<a class="reference internal" href="monitoring.html"><span class="doc">Monitoring and alerts</span></a>). For longer maintenance, silence
+it first. The same alert catches a kured reboot or K3s upgrade that never
+uncordoned its node: the node is Ready, but the pods pinned to it stay
+<code class="docutils literal notranslate"><span class="pre">Pending</span></code> until <code class="docutils literal notranslate"><span class="pre">kubectl</span> <span class="pre">uncordon</span> <span class="pre">&lt;node&gt;</span></code>. It cannot fire for <code class="docutils literal notranslate"><span class="pre">node04</span></code>:
+Prometheus is pinned there by its <code class="docutils literal notranslate"><span class="pre">local-nvme</span></code> PV, so draining <code class="docutils literal notranslate"><span class="pre">node04</span></code>
+takes Prometheus down with it.</p>
 </section>
 <section id="move-a-local-nvme-pv-to-another-node">
 <span id="move-a-local-nvme-pv"></span><h2>Move a local-nvme PV to another node<a class="headerlink" href="#move-a-local-nvme-pv-to-another-node" title="Link to this heading">#</a></h2>

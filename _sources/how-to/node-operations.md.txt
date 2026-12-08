@@ -230,6 +230,14 @@ from its Litestream replica. Pods bound to a `local-nvme` PV on the drained
 node (Prometheus and Grafana on `node04`, Jellyfin on `nuc2`) and the
 Minecraft worlds on `nuc2` stay down until it is uncordoned.
 
+A node still cordoned after an hour raises `KubeNodeCordonedTooLong`, which
+is pushed to the phone ({doc}`monitoring`). For longer maintenance, silence
+it first. The same alert catches a kured reboot or K3s upgrade that never
+uncordoned its node: the node is Ready, but the pods pinned to it stay
+`Pending` until `kubectl uncordon <node>`. It cannot fire for `node04`:
+Prometheus is pinned there by its `local-nvme` PV, so draining `node04`
+takes Prometheus down with it.
+
 (move-a-local-nvme-pv)=
 ## Move a local-nvme PV to another node
 
