@@ -1,0 +1,35 @@
+# Alert for a node left cordoned. kured (nightly reboots) and the K3s
+# upgrade plans cordon a node for minutes; one still unschedulable after an
+# hour was most likely never uncordoned, and the workloads pinned to it stay
+# down while the node itself is Ready. KubeNodeNotReady ignores cordoned
+# nodes, so nothing else pushes for this. Pushed to the phone (grafana.yaml);
+# see docs/how-to/node-operations.md. `max by (node)` drops the
+# kube-state-metrics pod's own labels, so the alert stays one series when that
+# pod is replaced (by the same drain, say). The scrape gap while the new pod
+# starts, a minute or two, can still restart the hour.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: node-cordon
+  namespace: monitoring
+  labels:
+    release: grafana-prometheus
+spec:
+  groups:
+    - name: node-cordon
+      rules:
+        - alert: KubeNodeCordonedTooLong
+          expr: max by (node) (kube_node_spec_unschedulable) == 1
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: >-
+              Node {{ $labels.node }} has been cordoned for over an hour.
+            description: >-
+              Nothing can be scheduled on {{ $labels.node }}, so pods pinned
+              to it stay Pending. Most likely a kured reboot, K3s upgrade or
+              manual drain that never uncordoned it. Check why (`kubectl get
+              pods -A -o wide --field-selector spec.nodeName={{ $labels.node }}`,
+              the kured logs), then `kubectl uncordon {{ $labels.node }}`;
+              see docs/how-to/node-operations.md.
