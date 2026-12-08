@@ -171,6 +171,7 @@ API server, kubelet and so on). This cluster adds five rule files in
 | | `BackupJobStale` | Its last success is older than its schedule allows: 36 hours for a daily job, 8.5 days for a weekly one, 32 days for `scrap-backup-monthly` |
 | | `BackupJobNeverSucceeded` | The CronJob has existed for that long without a success |
 | `cert-expiry-rules.yaml` | `CertManagerCertificateExpiringSoon` | A certificate expires in under 14 days (warning) or under 7 (critical). cert-manager renews 30 days ahead, so this means renewal is failing |
+| `node-cordon-rules.yaml` | `KubeNodeCordonedTooLong` | A node has been cordoned for an hour. kured reboots and K3s upgrades cordon for minutes, so this means a reboot, upgrade or drain never uncordoned it; the pods pinned to it stay down ([](node-operations.md#drain-a-node-for-maintenance)) |
 
 The off-site and backup-job rules use kube-state-metrics' CronJob and Job
 series, which exist only while the CronJob does, so the off-site ones are
@@ -211,6 +212,7 @@ The configuration is the `alertmanager.config` block in `grafana.yaml`.
 | `OffsiteBackup*` (the three off-site backup alerts, for either target) | Yes, priority 3 |
 | `BackupJob*` (the three alerts for the Grafana, Jellyfin and scrap CronJobs) | Yes, priority 3 |
 | `KubeNodeNotReady` (fires after 15 minutes; not for a cordoned node) | Yes, priority 3 |
+| `KubeNodeCordonedTooLong` (a node cordoned for an hour, for example by a kured reboot that never uncordoned it) | Yes, priority 3 |
 | Volumes and filesystems filling up: `KubePersistentVolumeFillingUp`, `KubePersistentVolumeInodesFillingUp`, `NodeFilesystemSpaceFillingUp`, `NodeFilesystemAlmostOutOfSpace`, `NodeFilesystemFilesFillingUp`, `NodeFilesystemAlmostOutOfFiles` | Yes, priority 3 (5 for their critical variants) |
 | `CertManagerCertificateExpiringSoon` | Yes |
 | `KubeJobFailed` (any failed Job; a failed backup Job also raises `BackupJobFailed`) | No (`null`): a warning not in the list |
@@ -236,9 +238,11 @@ The configuration is the `alertmanager.config` block in `grafana.yaml`.
   node label to match on). So a powered-off node is one push, not a dozen
   alerts.
 - **Planned outages:** `KubeNodeNotReady` ignores cordoned nodes, so a node
-  that was drained (which cordons it) before being powered off pushes nothing.
-  To power a node off without draining it, silence the alert first in the
-  Alertmanager UI, or with:
+  that was drained (which cordons it) before being powered off does not raise
+  it. A node left cordoned for over an hour pushes `KubeNodeCordonedTooLong`
+  once (and again each day it stays cordoned). To keep a node drained for
+  longer than that, or to power one off without draining it, silence its
+  alerts first in the Alertmanager UI, or with:
 
   ```bash
   kubectl exec -n monitoring \
